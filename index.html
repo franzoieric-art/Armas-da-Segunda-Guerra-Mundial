@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Armas da Segunda Guerra Mundial</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;color:#ddd;font-family:'Segoe UI',Arial,sans-serif;min-height:100vh}
+header{background:#1a1a1a;border-bottom:3px solid #b8963e;padding:22px 20px;text-align:center}
+header h1{color:#c9a84c;font-size:1.9em;letter-spacing:2px;text-transform:uppercase}
+header p{color:#888;margin-top:6px;font-size:0.9em}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:14px 16px;background:#0d0d0d;border-bottom:1px solid #333;justify-content:center}
+.tab-btn{padding:8px 18px;border:1px solid #444;background:#222;color:#999;cursor:pointer;border-radius:5px;font-size:0.88em;transition:all 0.2s}
+.tab-btn:hover{background:#2e2e2e;color:#ddd}
+.tab-btn.active{background:#b8963e;color:#000;font-weight:700;border-color:#b8963e}
+.tab-content{display:none;padding:22px 18px}
+.tab-content.active{display:block}
+.section-hdr{font-size:1.2em;color:#c9a84c;margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid #333}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.card{background:#1c1c1c;border:1px solid #333;border-radius:8px;overflow:hidden;transition:transform 0.18s,border-color 0.18s}
+.card:hover{transform:translateY(-4px);border-color:#b8963e}
+.img-box{width:100%;height:190px;background:#141414;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #333;overflow:hidden;position:relative}
+.img-box img{max-width:100%;max-height:100%;object-fit:contain;padding:10px;filter:brightness(0.93) sepia(8%)}
+.img-box .ph{color:#444;font-size:0.8em;text-align:center;padding:16px;line-height:1.6;user-select:none}
+.img-box .ph span{display:block;font-size:2em;margin-bottom:5px;opacity:0.4}
+.img-box .loading{width:28px;height:28px;border:2px solid #333;border-top-color:#b8963e;border-radius:50%;animation:spin 0.8s linear infinite;position:absolute}
+@keyframes spin{to{transform:rotate(360deg)}}
+.info{padding:13px 15px}
+.name{font-size:1em;font-weight:700;color:#eee;margin-bottom:3px}
+.type{color:#b8963e;font-size:0.75em;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.specs{font-size:0.8em;color:#888;line-height:1.7}
+.specs b{color:#ccc;font-weight:600}
+.desc{margin-top:9px;font-size:0.79em;color:#aaa;line-height:1.55;border-top:1px solid #2a2a2a;padding-top:9px}
+.badge{display:inline-block;background:rgba(185,150,62,0.14);border:1px solid rgba(185,150,62,0.35);color:#c9a84c;padding:2px 8px;border-radius:3px;font-size:0.72em;margin-top:7px}
+.badge.warn{background:rgba(200,80,80,0.12);border-color:rgba(200,80,80,0.3);color:#d97070}
+#api-status{text-align:center;padding:8px;font-size:0.78em;color:#666;background:#0d0d0d;border-bottom:1px solid #1a1a1a}
+.img-box img{cursor:zoom-in}
+/* ── Lightbox ── */
+#lb{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.88);align-items:center;justify-content:center;flex-direction:column;gap:14px;animation:lbIn 0.18s ease}
+#lb.open{display:flex}
+@keyframes lbIn{from{opacity:0}to{opacity:1}}
+#lb-img{max-width:90vw;max-height:80vh;object-fit:contain;border-radius:4px;box-shadow:0 0 60px rgba(0,0,0,0.9);transition:transform 0.25s ease;cursor:zoom-out}
+#lb-img.zoomed{transform:scale(1.7);cursor:zoom-out}
+#lb-caption{color:#c9a84c;font-size:0.95em;letter-spacing:0.5px;text-align:center;max-width:600px;padding:0 20px}
+#lb-close{position:fixed;top:18px;right:22px;background:none;border:1px solid #666;color:#ccc;font-size:1.3em;width:38px;height:38px;border-radius:50%;cursor:pointer;line-height:36px;text-align:center;transition:all 0.15s}
+#lb-close:hover{background:#b8963e;border-color:#b8963e;color:#000}
+#lb-hint{color:#555;font-size:0.75em}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>&#9876; Armas da Segunda Guerra Mundial</h1>
+  <p>Principais fuzis, pistolas, submetralhadoras e metralhadoras das grandes pot&ecirc;ncias &mdash; 1939&ndash;1945</p>
+</header>
+<div id="api-status">&#9203; Carregando fotos via Wikipedia API...</div>
+
+<!-- Lightbox -->
+<div id="lb" onclick="lbClose()">
+  <button id="lb-close" onclick="lbClose()" title="Fechar (Esc)">&#10005;</button>
+  <img id="lb-img" src="" alt="" onclick="lbToggleZoom(event)">
+  <div id="lb-caption"></div>
+  <div id="lb-hint">clique na foto para ampliar &nbsp;&#8226;&nbsp; clique fora ou pressione Esc para fechar</div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('de',this)">&#127465;&#127466; Alemanha</button>
+  <button class="tab-btn" onclick="showTab('us',this)">&#127482;&#127480; EUA</button>
+  <button class="tab-btn" onclick="showTab('ussr',this)">&#127479;&#127482; URSS</button>
+  <button class="tab-btn" onclick="showTab('uk',this)">&#127468;&#127463; Reino Unido</button>
+  <button class="tab-btn" onclick="showTab('it',this)">&#127470;&#127481; It&aacute;lia</button>
+  <button class="tab-btn" onclick="showTab('jp',this)">&#127471;&#127477; Jap&atilde;o</button>
+</div>
+
+<!-- ===== ALEMANHA ===== -->
+<div id="tab-de" class="tab-content active">
+  <div class="section-hdr">&#127465;&#127466; Wehrmacht / SS &mdash; Alemanha</div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="img-box" data-wiki="Karabiner 98k"><div class="loading"></div><div class="ph"><span>&#128247;</span>Karabiner 98k</div></div>
+      <div class="info"><div class="name">Karabiner 98k</div><div class="type">Rifle Bolt-Action</div>
+      <div class="specs">Calibre: <b>7.92&times;57mm Mauser</b><br>Capacidade: <b>5 balas</b><br>Produzidos: <b>~14,6 milh&otilde;es</b></div>
+      <div class="desc">O fuzil padr&atilde;o da Wehrmacht. Robusto e preciso, mas o bolt-action era inferior &agrave;s rifles semi-autom&aacute;ticas aliadas em cad&ecirc;ncia de fogo.</div>
+      <span class="badge">&#11088; Fuzil padr&atilde;o alem&atilde;o</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="MP 40"><div class="loading"></div><div class="ph"><span>&#128247;</span>MP40</div></div>
+      <div class="info"><div class="name">MP40 &ldquo;Schmeisser&rdquo;</div><div class="type">Submetralhadora</div>
+      <div class="specs">Calibre: <b>9mm Parabellum</b><br>Capacidade: <b>32 balas</b><br>Produzidos: <b>~1,1 milh&atilde;o</b></div>
+      <div class="desc">Sub&shy;metralhadora &iacute;cone da Alemanha nazista. Usada por l&iacute;deres de esquadr&atilde;o, motoristas e paraquedistas. Compacta e confi&aacute;vel.</div>
+      <span class="badge">&#11088; &Iacute;cone alem&atilde;o</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="MG 42"><div class="loading"></div><div class="ph"><span>&#128247;</span>MG 42</div></div>
+      <div class="info"><div class="name">MG 42 &ldquo;Hitler&rsquo;s Buzzsaw&rdquo;</div><div class="type">Metralhadora Universal (GPMG)</div>
+      <div class="specs">Calibre: <b>7.92&times;57mm Mauser</b><br>Cad&ecirc;ncia: <b>1.200&ndash;1.500 RPM</b><br>Alimenta&ccedil;&atilde;o: <b>Fita (50&ndash;250 balas)</b></div>
+      <div class="desc">A metralhadora mais eficaz da WWII. Cad&ecirc;ncia devastadora causava p&acirc;nico nos aliados. Fundamento t&aacute;tico da infantaria alem&atilde;.</div>
+      <span class="badge">&#127942; Melhor GPMG da guerra</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Sturmgewehr 44" data-wiki2="StG 44"><div class="loading"></div><div class="ph"><span>&#128247;</span>StG 44</div></div>
+      <div class="info"><div class="name">StG 44 (MP43/MP44)</div><div class="type">Fuzil de Assalto</div>
+      <div class="specs">Calibre: <b>7.92&times;33mm Kurz</b><br>Capacidade: <b>30 balas</b><br>Produzidos: <b>~425.000</b></div>
+      <div class="desc">O primeiro fuzil de assalto moderno da hist&oacute;ria. Influenciou diretamente o AK-47. Chegou tarde demais para mudar o rumo da guerra.</div>
+      <span class="badge">&#127942; 1&ordm; fuzil de assalto da hist&oacute;ria</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Luger pistol"><div class="loading"></div><div class="ph"><span>&#128247;</span>Luger P08</div></div>
+      <div class="info"><div class="name">Pistole 08 (Luger)</div><div class="type">Pistola Semi-Autom&aacute;tica</div>
+      <div class="specs">Calibre: <b>9mm Parabellum</b><br>Capacidade: <b>8 balas</b><br>Em uso desde: <b>1908</b></div>
+      <div class="desc">Uma das pistolas mais reconhec&iacute;veis da hist&oacute;ria. Ic&ocirc;nica e precisa, mas cara de produzir. Muito cobiçada como trof&eacute;u pelos soldados aliados.</div>
+      <span class="badge">&#11088; &Iacute;cone hist&oacute;rico</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Walther P38"><div class="loading"></div><div class="ph"><span>&#128247;</span>Walther P38</div></div>
+      <div class="info"><div class="name">Walther P38</div><div class="type">Pistola Semi-Autom&aacute;tica</div>
+      <div class="specs">Calibre: <b>9mm Parabellum</b><br>Capacidade: <b>8 balas</b><br>Introdu&ccedil;&atilde;o: <b>1938</b></div>
+      <div class="desc">Substituta oficial da Luger P08 &mdash; mais barata e confi&aacute;vel. Introduziu o mecanismo double-action que influencia pistolas modernas at&eacute; hoje.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="MG 34" data-wiki2="Maschinengewehr 34"><div class="loading"></div><div class="ph"><span>&#128247;</span>MG 34</div></div>
+      <div class="info"><div class="name">MG 34</div><div class="type">Metralhadora Universal</div>
+      <div class="specs">Calibre: <b>7.92&times;57mm Mauser</b><br>Cad&ecirc;ncia: <b>800&ndash;900 RPM</b><br>Introdu&ccedil;&atilde;o: <b>1934</b></div>
+      <div class="desc">Precursora da MG42. Mais cara e trabalhosa, mas extremamente vers&aacute;til &mdash; podia ser usada como antia&eacute;rea e em ve&iacute;culos. Superior em acabamento.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Panzerfaust"><div class="loading"></div><div class="ph"><span>&#128247;</span>Panzerfaust 60</div></div>
+      <div class="info"><div class="name">Panzerfaust 60</div><div class="type">Lan&ccedil;a-Granadas Anti-Tanque (descart&aacute;vel)</div>
+      <div class="specs">Calibre: <b>60mm (ogiva)</b><br>Alcance: <b>~60 metros</b><br>Descart&aacute;vel: <b>Sim</b></div>
+      <div class="desc">Produ&ccedil;&atilde;o em massa a partir de 1944. Ameaça efetiva contra tanques aliados, especialmente no combate urbano de Berlim. Precursora das RPGs modernas.</div>
+      <span class="badge">&#11088; Mais produzida da guerra</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== EUA ===== -->
+<div id="tab-us" class="tab-content">
+  <div class="section-hdr">&#127482;&#127480; U.S. Army / USMC &mdash; EUA</div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="img-box" data-wiki="M1 Garand"><div class="loading"></div><div class="ph"><span>&#128247;</span>M1 Garand</div></div>
+      <div class="info"><div class="name">M1 Garand</div><div class="type">Rifle Semi-Autom&aacute;tico</div>
+      <div class="specs">Calibre: <b>.30-06 Springfield</b><br>Capacidade: <b>8 balas (en-bloc clip)</b><br>Produzidos: <b>~5,4 milh&otilde;es</b></div>
+      <div class="desc">General Patton chamou de &ldquo;a melhor arma de guerra jamais criada&rdquo;. &Uacute;nico fuzil padr&atilde;o semi-autom&aacute;tico dos grandes ex&eacute;rcitos &mdash; enorme vantagem de cad&ecirc;ncia de fogo.</div>
+      <span class="badge">&#127942; Patton: &ldquo;melhor arma da guerra&rdquo;</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="M1 carbine"><div class="loading"></div><div class="ph"><span>&#128247;</span>M1 Carbine</div></div>
+      <div class="info"><div class="name">M1 Carbine</div><div class="type">Carabina Semi-Autom&aacute;tica</div>
+      <div class="specs">Calibre: <b>.30 Carbine</b><br>Capacidade: <b>15 ou 30 balas</b><br>Produzidos: <b>~6,1 milh&otilde;es</b></div>
+      <div class="desc">Arma leve para tropas de apoio, oficiais e paraquedistas. Mais leve e mane&aacute;vel que o Garand. A arma individual mais produzida pelos EUA na guerra.</div>
+      <span class="badge">&#11088; Mais produzida pelos EUA</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Thompson submachine gun"><div class="loading"></div><div class="ph"><span>&#128247;</span>Thompson M1A1</div></div>
+      <div class="info"><div class="name">Thompson M1A1 &ldquo;Tommy Gun&rdquo;</div><div class="type">Submetralhadora</div>
+      <div class="specs">Calibre: <b>.45 ACP</b><br>Capacidade: <b>20 ou 30 balas</b><br>Cad&ecirc;ncia: <b>700 RPM</b></div>
+      <div class="desc">Lend&aacute;ria desde os anos 20. Poderosa em combate pr&oacute;ximo com o .45 ACP, mas pesada e cara. Vers&atilde;o M1A1 simplificada para produ&ccedil;&atilde;o em massa.</div>
+      <span class="badge">&#11088; Lend&aacute;ria desde 1919</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="M1911 pistol"><div class="loading"></div><div class="ph"><span>&#128247;</span>Colt M1911A1</div></div>
+      <div class="info"><div class="name">Colt M1911A1</div><div class="type">Pistola Semi-Autom&aacute;tica</div>
+      <div class="specs">Calibre: <b>.45 ACP</b><br>Capacidade: <b>7 balas</b><br>Em servi&ccedil;o: <b>1911&ndash;1985</b></div>
+      <div class="desc">Uma das pistolas mais influentes da hist&oacute;ria. Enorme poder de parada com o .45 ACP. Projeto de John Browning, usada pelos EUA por mais de 70 anos.</div>
+      <span class="badge">&#127942; Pistola mais influente da hist&oacute;ria</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Browning Automatic Rifle" data-wiki2="M1918 Browning Automatic Rifle"><div class="loading"></div><div class="ph"><span>&#128247;</span>BAR M1918A2</div></div>
+      <div class="info"><div class="name">BAR M1918A2</div><div class="type">Fuzil Autom&aacute;tico de Esquadr&atilde;o (SAW)</div>
+      <div class="specs">Calibre: <b>.30-06 Springfield</b><br>Capacidade: <b>20 balas</b><br>Cad&ecirc;ncia: <b>300&ndash;650 RPM</b></div>
+      <div class="desc">Arma de apoio do esquadr&atilde;o americano. Pesado mas poderoso &mdash; fornecia fogo de supress&atilde;o crucial. Um BAR por esquadr&atilde;o era doutrina padr&atilde;o.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="M3 submachine gun"><div class="loading"></div><div class="ph"><span>&#128247;</span>M3 Grease Gun</div></div>
+      <div class="info"><div class="name">M3 &ldquo;Grease Gun&rdquo;</div><div class="type">Submetralhadora</div>
+      <div class="specs">Calibre: <b>.45 ACP</b><br>Capacidade: <b>30 balas</b><br>Custo: <b>~US$15 (1944)</b></div>
+      <div class="desc">Substituta barata e funcional do Thompson. Constru&iacute;da em metal estampado &mdash; visual rude, mas confi&aacute;vel. Muito usada por tripulantes de tanques e agentes da OSS.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Bazooka"><div class="loading"></div><div class="ph"><span>&#128247;</span>Bazooka M9A1</div></div>
+      <div class="info"><div class="name">Bazooka M9A1</div><div class="type">Lan&ccedil;a-Foguetes Anti-Tanque</div>
+      <div class="specs">Calibre: <b>60mm (foguete)</b><br>Alcance efetivo: <b>~120 metros</b><br>Opera&ccedil;&atilde;o: <b>2 homens</b></div>
+      <div class="desc">Primeiro lan&ccedil;a-foguetes anti-tanque port&aacute;til americano. Eficaz contra blindados leves, mas lutava contra tanques pesados como o Tiger. Inspirou o Panzerschreck alem&atilde;o.</div>
+      <span class="badge">&#11088; Origem do termo &ldquo;bazooka&rdquo;</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="M1919 Browning" data-wiki2="M1919 machine gun"><div class="loading"></div><div class="ph"><span>&#128247;</span>M1919A4 Browning</div></div>
+      <div class="info"><div class="name">M1919A4 Browning</div><div class="type">Metralhadora M&eacute;dia</div>
+      <div class="specs">Calibre: <b>.30-06 Springfield</b><br>Cad&ecirc;ncia: <b>400&ndash;600 RPM</b><br>Alimenta&ccedil;&atilde;o: <b>Fita de 250 balas</b></div>
+      <div class="desc">A metralhadora padr&atilde;o americana. Montada em jeeps, ve&iacute;culos e posi&ccedil;&otilde;es defensivas. Confi&aacute;vel e precisa, baseada no projeto de John Browning de 1919.</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== URSS ===== -->
+<div id="tab-ussr" class="tab-content">
+  <div class="section-hdr">&#127479;&#127482; Ex&eacute;rcito Vermelho &mdash; Uni&atilde;o Sovi&eacute;tica</div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="img-box" data-wiki="Mosin–Nagant"><div class="loading"></div><div class="ph"><span>&#128247;</span>Mosin-Nagant M91/30</div></div>
+      <div class="info"><div class="name">Mosin-Nagant M91/30</div><div class="type">Rifle Bolt-Action</div>
+      <div class="specs">Calibre: <b>7.62&times;54mmR</b><br>Capacidade: <b>5 balas</b><br>Produzidos: <b>&gt;17 milh&otilde;es</b></div>
+      <div class="desc">Rifle padr&atilde;o sovi&eacute;tico desde a WWI. Robusto e preciso. Usado por snipers lend&aacute;rios como Vasily Zaitsev com mira telesc&oacute;pica.</div>
+      <span class="badge">&#11088; Arma dos snipers sovi&eacute;ticos</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="PPSh-41"><div class="loading"></div><div class="ph"><span>&#128247;</span>PPSh-41</div></div>
+      <div class="info"><div class="name">PPSh-41 &ldquo;Pepecha&rdquo;</div><div class="type">Submetralhadora</div>
+      <div class="specs">Calibre: <b>7.62&times;25mm Tokarev</b><br>Capacidade: <b>71 balas (tambor)</b><br>Produzidos: <b>&gt;6 milh&otilde;es</b></div>
+      <div class="desc">A arma mais ic&ocirc;nica do Ex&eacute;rcito Vermelho. Esquadr&otilde;es inteiros armados com PPSh-41 criavam avalanches de fogo. Barata e confi&aacute;vel mesmo no frio extremo russo.</div>
+      <span class="badge">&#127942; &Iacute;cone sovi&eacute;tico &mdash; 6M+ produzidas</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="SVT-40"><div class="loading"></div><div class="ph"><span>&#128247;</span>SVT-40</div></div>
+      <div class="info"><div class="name">SVT-40 Tokarev</div><div class="type">Rifle Semi-Autom&aacute;tico</div>
+      <div class="specs">Calibre: <b>7.62&times;54mmR</b><br>Capacidade: <b>10 balas</b><br>Introdu&ccedil;&atilde;o: <b>1940</b></div>
+      <div class="desc">Rifle semi-autom&aacute;tico sofisticado, mas exigente em manuten&ccedil;&atilde;o. Alem&atilde;es capturavam e usavam com prazer. Preferido por marinheiros e snipers sovi&eacute;ticos.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="TT pistol"><div class="loading"></div><div class="ph"><span>&#128247;</span>TT-33 Tokarev</div></div>
+      <div class="info"><div class="name">TT-33 Tokarev</div><div class="type">Pistola Semi-Autom&aacute;tica</div>
+      <div class="specs">Calibre: <b>7.62&times;25mm Tokarev</b><br>Capacidade: <b>8 balas</b><br>Introdu&ccedil;&atilde;o: <b>1933</b></div>
+      <div class="desc">O calibre 7.62 Tokarev era poderoso e penetrante &mdash; perfurava capacetes e coletes que outras pistolas n&atilde;o conseguiam. Design influenciado pela M1911 de Browning.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Degtyaryov light machine gun" data-wiki2="DP-28"><div class="loading"></div><div class="ph"><span>&#128247;</span>DP-28</div></div>
+      <div class="info"><div class="name">DP-28 Degtyarev</div><div class="type">Metralhadora Leve</div>
+      <div class="specs">Calibre: <b>7.62&times;54mmR</b><br>Capacidade: <b>47 balas (disco)</b><br>Cad&ecirc;ncia: <b>550 RPM</b></div>
+      <div class="desc">Chamado de &ldquo;prato voador&rdquo; pelo disco caracter&iacute;stico. A metralhadora leve de esquadr&atilde;o do Ex&eacute;rcito Vermelho. Confi&aacute;vel e excelente no papel de supress&atilde;o.</div>
+      <span class="badge">&#11088; &ldquo;Disco voador&rdquo; sovi&eacute;tico</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="PPS submachine gun"><div class="loading"></div><div class="ph"><span>&#128247;</span>PPS-43</div></div>
+      <div class="info"><div class="name">PPS-43</div><div class="type">Submetralhadora</div>
+      <div class="specs">Calibre: <b>7.62&times;25mm Tokarev</b><br>Capacidade: <b>35 balas</b><br>Origem: <b>Cerco de Leningrado, 1943</b></div>
+      <div class="desc">Desenvolvida durante o cerco de Leningrado com recursos m&iacute;nimos. Muitos especialistas a consideram a melhor submetralhadora da WWII &mdash; simples, barata e extremamente confi&aacute;vel.</div>
+      <span class="badge">&#127942; Melhor SMG da guerra (muitos especialistas)</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="PTRD-41"><div class="loading"></div><div class="ph"><span>&#128247;</span>PTRD-41</div></div>
+      <div class="info"><div class="name">PTRD-41 Degtyarev</div><div class="type">Rifle Anti-Tanque</div>
+      <div class="specs">Calibre: <b>14.5&times;114mm</b><br>Penetra&ccedil;&atilde;o: <b>40mm de blindagem</b><br>Opera&ccedil;&atilde;o: <b>2 homens</b></div>
+      <div class="desc">Enorme rifle anti-tanque bolt-action. Eficaz contra blindados leves e ve&iacute;culos alem&atilde;es, mas inadequado contra tanques pesados como o Tiger.</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== REINO UNIDO ===== -->
+<div id="tab-uk" class="tab-content">
+  <div class="section-hdr">&#127468;&#127463; British Army / Commandos / SAS &mdash; Reino Unido</div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="img-box" data-wiki="Lee–Enfield"><div class="loading"></div><div class="ph"><span>&#128247;</span>Lee-Enfield No.4 Mk I</div></div>
+      <div class="info"><div class="name">Lee-Enfield No.4 Mk I</div><div class="type">Rifle Bolt-Action</div>
+      <div class="specs">Calibre: <b>.303 British</b><br>Capacidade: <b>10 balas</b><br>Cad&ecirc;ncia treinado: <b>20&ndash;30 RPM</b></div>
+      <div class="desc">O bolt-action mais r&aacute;pido da guerra. Com 10 balas e a&ccedil;&atilde;o suave, soldados brit&acirc;nicos treinados disparavam at&eacute; 30 tiros por minuto &mdash; quase em n&iacute;vel semi-autom&aacute;tico.</div>
+      <span class="badge">&#127942; Bolt-action mais r&aacute;pido da guerra</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Sten"><div class="loading"></div><div class="ph"><span>&#128247;</span>Sten Mk II</div></div>
+      <div class="info"><div class="name">Sten Mk II</div><div class="type">Submetralhadora</div>
+      <div class="specs">Calibre: <b>9mm Parabellum</b><br>Capacidade: <b>32 balas</b><br>Custo: <b>~&pound;2 por unidade</b></div>
+      <div class="desc">Extremamente barata, fabricada em metal estampado. Chamada de &ldquo;lata de engraxar&rdquo; &mdash; confiabilidade duvidosa mas produzida aos milh&otilde;es. Muito usada pela Resist&ecirc;ncia europeia.</div>
+      <span class="badge">&#11088; A mais barata da guerra</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Bren light machine gun"><div class="loading"></div><div class="ph"><span>&#128247;</span>Bren Mk I</div></div>
+      <div class="info"><div class="name">Bren Mk I/II</div><div class="type">Metralhadora Leve</div>
+      <div class="specs">Calibre: <b>.303 British</b><br>Capacidade: <b>30 balas</b><br>Cad&ecirc;ncia: <b>500 RPM</b></div>
+      <div class="desc">Considerada a melhor metralhadora leve de esquadr&atilde;o da guerra. Extremamente precisa e confi&aacute;vel. Permaneceu em servi&ccedil;o brit&acirc;nico at&eacute; a Guerra das Malvinas (1982).</div>
+      <span class="badge">&#127942; Melhor LMG de esquadr&atilde;o</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Webley Revolver"><div class="loading"></div><div class="ph"><span>&#128247;</span>Webley Mk VI</div></div>
+      <div class="info"><div class="name">Webley Mk VI</div><div class="type">Rev&oacute;lver</div>
+      <div class="specs">Calibre: <b>.455 Webley</b><br>Capacidade: <b>6 balas</b><br>Em uso: <b>1915&ndash;WWII</b></div>
+      <div class="desc">Rev&oacute;lver robusto e poderoso. O calibre .455 tinha enorme poder de parada. Amplamente usado por oficiais brit&acirc;nicos, australianos e canadenses.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="PIAT"><div class="loading"></div><div class="ph"><span>&#128247;</span>PIAT</div></div>
+      <div class="info"><div class="name">PIAT (Projector, Infantry, Anti Tank)</div><div class="type">Proj&eacute;til Anti-Tanque</div>
+      <div class="specs">Calibre: <b>83mm (ogiva HEAT)</b><br>Alcance efetivo: <b>~100 metros</b><br>Opera&ccedil;&atilde;o: <b>1 homem</b></div>
+      <div class="desc">Peculiar arma brit&acirc;nica que usava mola em vez de foguete. Exigia for&ccedil;a enorme para armar. Vantagem: sem flash traseiro, podia ser usada em ambientes fechados.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Boys anti-tank rifle"><div class="loading"></div><div class="ph"><span>&#128247;</span>Boys Anti-Tank Rifle</div></div>
+      <div class="info"><div class="name">Boys Anti-Tank Rifle Mk I</div><div class="type">Rifle Anti-Tanque</div>
+      <div class="specs">Calibre: <b>.55 Boys (13.9&times;99mmB)</b><br>Capacidade: <b>5 balas</b><br>Introdu&ccedil;&atilde;o: <b>1937</b></div>
+      <div class="desc">Eficaz no in&iacute;cio da guerra contra blindados leves, ficou rapidamente obsoleto frente aos tanques alem&atilde;es de 1941 em diante. O recuo era brutal para o atirador.</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== ITÁLIA ===== -->
+<div id="tab-it" class="tab-content">
+  <div class="section-hdr">&#127470;&#127481; Regio Esercito / MVSN &mdash; It&aacute;lia</div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="img-box" data-wiki="Carcano"><div class="loading"></div><div class="ph"><span>&#128247;</span>Carcano M91/38</div></div>
+      <div class="info"><div class="name">Carcano M91/38</div><div class="type">Rifle Bolt-Action</div>
+      <div class="specs">Calibre: <b>7.35&times;51mm / 6.5&times;52mm</b><br>Capacidade: <b>6 balas</b><br>Origem: <b>1891 (M91)</b></div>
+      <div class="desc">Rifle padr&atilde;o italiano. Design antigo, mas funcional. Tristemente famoso por ser a arma usada no assassinato de JFK em Dallas, 1963.</div>
+      <span class="badge">&#11088; Not&oacute;rio p&oacute;s-guerra: JFK 1963</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Beretta Model 38" data-wiki2="Beretta 38A"><div class="loading"></div><div class="ph"><span>&#128247;</span>Beretta MAB 38</div></div>
+      <div class="info"><div class="name">Beretta MAB 38</div><div class="type">Submetralhadora</div>
+      <div class="specs">Calibre: <b>9mm Parabellum</b><br>Capacidade: <b>10, 20, 30 ou 40 balas</b><br>Cad&ecirc;ncia: <b>600 RPM</b></div>
+      <div class="desc">Considerada uma das melhores submetralhadoras da WWII em termos de qualidade e acabamento. Superior a muitas armas alem&atilde;s equivalentes. A Wehrmacht a usou ap&oacute;s a rendição italiana.</div>
+      <span class="badge">&#127942; Uma das melhores SMGs da guerra</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Breda Model 30" data-wiki2="Breda Modello 30"><div class="loading"></div><div class="ph"><span>&#128247;</span>Breda Modello 30</div></div>
+      <div class="info"><div class="name">Breda Modello 30</div><div class="type">Metralhadora Leve</div>
+      <div class="specs">Calibre: <b>6.5&times;52mm</b><br>Capacidade: <b>20 balas (caixa fixa)</b><br>Introdu&ccedil;&atilde;o: <b>1930</b></div>
+      <div class="desc">Amplamente criticada como uma das piores metralhadoras leves da guerra. Exigia lubrifica&ccedil;&atilde;o das muni&ccedil;&otilde;es para funcionar, e a caixa fixa tornava o recarregamento perigosamente lento em combate.</div>
+      <span class="badge warn">&#9888; Uma das piores LMGs da guerra</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Beretta M1934"><div class="loading"></div><div class="ph"><span>&#128247;</span>Beretta M1934</div></div>
+      <div class="info"><div class="name">Beretta M1934</div><div class="type">Pistola Semi-Autom&aacute;tica</div>
+      <div class="specs">Calibre: <b>9mm Corto (.380 ACP)</b><br>Capacidade: <b>7 balas</b><br>Introdu&ccedil;&atilde;o: <b>1934</b></div>
+      <div class="desc">A pistola italiana mais usada na WWII. Pequena, confi&aacute;vel e bem constru&iacute;da, mas o calibre 9mm Corto era considerado fraco frente ao 9mm Parabellum aliado.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Breda Model 37" data-wiki2="Breda M37"><div class="loading"></div><div class="ph"><span>&#128247;</span>Breda M37</div></div>
+      <div class="info"><div class="name">Breda M37</div><div class="type">Metralhadora M&eacute;dia</div>
+      <div class="specs">Calibre: <b>8&times;59mm Breda</b><br>Alimenta&ccedil;&atilde;o: <b>Bandejas de 20 balas</b><br>Cad&ecirc;ncia: <b>450 RPM</b></div>
+      <div class="desc">A melhor metralhadora italiana da guerra &mdash; em contraste com a problem&aacute;tica Breda 30. Confi&aacute;vel e precisa, usada em posi&ccedil;&otilde;es fixas e ve&iacute;culos no Norte da &Aacute;frica.</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== JAPÃO ===== -->
+<div id="tab-jp" class="tab-content">
+  <div class="section-hdr">&#127471;&#127477; Ex&eacute;rcito Imperial / Marinha Imperial &mdash; Jap&atilde;o</div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="img-box" data-wiki="Type 99 rifle" data-wiki2="Arisaka"><div class="loading"></div><div class="ph"><span>&#128247;</span>Arisaka Tipo 99</div></div>
+      <div class="info"><div class="name">Arisaka Tipo 99</div><div class="type">Rifle Bolt-Action</div>
+      <div class="specs">Calibre: <b>7.7&times;58mm Arisaka</b><br>Capacidade: <b>5 balas</b><br>Introdu&ccedil;&atilde;o: <b>1939 (Ano Imperial 2599)</b></div>
+      <div class="desc">Rifle padr&atilde;o tardio do Ex&eacute;rcito Imperial. Mais moderno que o Tipo 38. Exemplares de 1944&ndash;45 mostravam queda na qualidade de fabrica&ccedil;&atilde;o por escassez de materiais.</div>
+      <span class="badge">&#11088; Padr&atilde;o tardio do Ex&eacute;rcito Imperial</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Type 38 rifle" data-wiki2="Arisaka Type 38"><div class="loading"></div><div class="ph"><span>&#128247;</span>Arisaka Tipo 38</div></div>
+      <div class="info"><div class="name">Arisaka Tipo 38</div><div class="type">Rifle Bolt-Action</div>
+      <div class="specs">Calibre: <b>6.5&times;50mm Arisaka</b><br>Capacidade: <b>5 balas</b><br>Introdu&ccedil;&atilde;o: <b>1905</b></div>
+      <div class="desc">O rifle mais comum na guerra na China e no in&iacute;cio do Pac&iacute;fico. Calibre menor resultava em menor poder de parada. Excessivamente longo para combate na selva.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Nambu pistol"><div class="loading"></div><div class="ph"><span>&#128247;</span>Nambu Tipo 14</div></div>
+      <div class="info"><div class="name">Nambu Tipo 14</div><div class="type">Pistola Semi-Autom&aacute;tica</div>
+      <div class="specs">Calibre: <b>8mm Nambu</b><br>Capacidade: <b>8 balas</b><br>Introdu&ccedil;&atilde;o: <b>1925</b></div>
+      <div class="desc">Pistola padr&atilde;o japonesa. Design incomum com mola de retorno vis&iacute;vel externamente. Propensa a disparos acidentais pelo gatilho leve. Considerada inferior &agrave;s pistolas ocidentais equivalentes.</div>
+      <span class="badge warn">&#9888; Propensa a disparos acidentais</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Type 100 submachine gun"><div class="loading"></div><div class="ph"><span>&#128247;</span>Tipo 100</div></div>
+      <div class="info"><div class="name">Tipo 100</div><div class="type">Submetralhadora</div>
+      <div class="specs">Calibre: <b>8mm Nambu</b><br>Capacidade: <b>30 balas</b><br>Produzidos: <b>~10.000 unidades</b></div>
+      <div class="desc">A &uacute;nica submetralhadora japonesa em uso significativo. Produzida em n&uacute;meros muito baixos &mdash; o Jap&atilde;o enfatizava rifles e baionetas. Usada principalmente por paraquedistas e guardas costeiros.</div>
+      <span class="badge">&#11088; &Uacute;nica SMG japonesa significativa</span></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Type 96 light machine gun"><div class="loading"></div><div class="ph"><span>&#128247;</span>Tipo 96/99</div></div>
+      <div class="info"><div class="name">Tipo 96 / Tipo 99</div><div class="type">Metralhadora Leve</div>
+      <div class="specs">Calibre: <b>6.5&times;50mm / 7.7&times;58mm</b><br>Capacidade: <b>30 balas (caixa superior)</b><br>Cad&ecirc;ncia: <b>550 RPM</b></div>
+      <div class="desc">Metralhadora leve de esquadr&atilde;o japonesa, inspirada na Bren brit&acirc;nica. A vers&atilde;o Tipo 99 usou o calibre maior 7.7mm. A caixa superior de alimenta&ccedil;&atilde;o limitava levemente a visibilidade de mira.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="img-box" data-wiki="Type 89 grenade discharger"><div class="loading"></div><div class="ph"><span>&#128247;</span>Tipo 89 &ldquo;Knee Mortar&rdquo;</div></div>
+      <div class="info"><div class="name">Tipo 89 &ldquo;Knee Mortar&rdquo;</div><div class="type">Lan&ccedil;a-Granadas / Mini-Mort&eacute;iro</div>
+      <div class="specs">Calibre: <b>50mm</b><br>Alcance: <b>100&ndash;650 metros</b><br>Opera&ccedil;&atilde;o: <b>1 homem</b></div>
+      <div class="desc">Chamado erroneamente de &ldquo;knee mortar&rdquo; pelos aliados &mdash; apoiar no joelho causava fraturas. Extremamente eficaz nas m&atilde;os japonesas treinadas, fornecia apoio de fogo org&acirc;nico ao n&iacute;vel de esquadr&atilde;o.</div>
+      <span class="badge warn">&#9888; &ldquo;Knee Mortar&rdquo; &mdash; mito que quebrava joelhos</span></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function showTab(id,btn){
+  document.querySelectorAll('.tab-content').forEach(function(t){t.classList.remove('active')});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active')});
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ── Lightbox ── */
+var lbZoomed=false;
+function lbOpen(src,caption){
+  lbZoomed=false;
+  var lb=document.getElementById('lb');
+  var img=document.getElementById('lb-img');
+  // 1. Show original immediately (guaranteed to work)
+  img.src=src;
+  img.classList.remove('zoomed');
+  document.getElementById('lb-caption').textContent=caption||'';
+  lb.classList.add('open');
+  document.body.style.overflow='hidden';
+  // 2. Try 800px version in background; swap if it loads OK
+  var hq=src.replace(/\/\d+px-/,'/800px-');
+  if(hq!==src){
+    var tmp=new Image();
+    tmp.onload=function(){if(lb.classList.contains('open'))img.src=hq;};
+    tmp.src=hq;
+  }
+}
+function lbClose(){
+  document.getElementById('lb').classList.remove('open');
+  document.getElementById('lb-img').classList.remove('zoomed');
+  document.body.style.overflow='';
+  lbZoomed=false;
+}
+function lbToggleZoom(e){
+  e.stopPropagation();
+  var img=document.getElementById('lb-img');
+  lbZoomed=!lbZoomed;
+  img.classList.toggle('zoomed',lbZoomed);
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lbClose();});
+
+function setImg(box,src,label){
+  var lbl=label||'';
+  box.innerHTML='<img src="'+src+'" alt="'+lbl+'" style="max-width:100%;max-height:100%;object-fit:contain;padding:8px;filter:brightness(0.92) sepia(6%)" title="Clique para ampliar">';
+  box.querySelector('img').addEventListener('click',function(e){
+    e.stopPropagation();
+    // find weapon name from card
+    var card=box.closest('.card');
+    var name=card?card.querySelector('.name'):null;
+    lbOpen(src,name?name.textContent:lbl);
+  });
+}
+
+async function batchPageimages(titleMap,found){
+  var titles=Object.keys(titleMap);
+  var BATCH=20;
+  for(var i=0;i<titles.length;i+=BATCH){
+    var batch=titles.slice(i,i+BATCH);
+    try{
+      var qs=batch.map(function(t){return encodeURIComponent(t);}).join('|');
+      var r=await fetch('https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&pithumbsize=440&pilicense=any&titles='+qs+'&format=json&origin=*');
+      var d=await r.json();
+      var pages=Object.values(d.query&&d.query.pages?d.query.pages:{});
+      pages.forEach(function(page){
+        if(!page.thumbnail||!page.thumbnail.source)return;
+        var src=page.thumbnail.source;
+        var keys=[page.title,page.title.replace(/ /g,'_'),page.title.replace(/_/g,' ')];
+        var blist=null;
+        keys.forEach(function(k){if(!blist)blist=titleMap[k];});
+        if(!blist){
+          var lc=page.title.toLowerCase().replace(/_/g,' ');
+          Object.keys(titleMap).forEach(function(k){if(k.toLowerCase().replace(/_/g,' ')===lc)blist=titleMap[k];});
+        }
+        if(!blist)return;
+        blist.forEach(function(box){
+          if(found.has(box))return;
+          var label=box.querySelector('.ph');
+          setImg(box,src,label?label.textContent:'');
+          found.add(box);
+        });
+      });
+    }catch(e){}
+  }
+}
+
+async function restSummary(title){
+  try{
+    var slug=title.replace(/ /g,'_');
+    var r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(slug));
+    var d=await r.json();
+    return d.thumbnail&&d.thumbnail.source?d.thumbnail.source:null;
+  }catch(e){return null;}
+}
+
+async function loadAllImages(){
+  var boxes=[].slice.call(document.querySelectorAll('.img-box[data-wiki]'));
+  var found=new Set();
+
+  // Phase 1: batch pageimages for primary titles
+  var titleMap={};
+  boxes.forEach(function(b){
+    var t=b.dataset.wiki;
+    if(!titleMap[t])titleMap[t]=[];
+    titleMap[t].push(b);
+  });
+  await batchPageimages(titleMap,found);
+
+  // Phase 2: batch pageimages for data-wiki2 fallback titles
+  var titleMap2={};
+  boxes.forEach(function(b){
+    if(found.has(b))return;
+    var t2=b.dataset.wiki2;
+    if(!t2)return;
+    if(!titleMap2[t2])titleMap2[t2]=[];
+    titleMap2[t2].push(b);
+  });
+  if(Object.keys(titleMap2).length>0)await batchPageimages(titleMap2,found);
+
+  // Phase 3: REST summary API for any still missing
+  var missing=boxes.filter(function(b){return!found.has(b);});
+  for(var i=0;i<missing.length;i++){
+    var box=missing[i];
+    var titles=[box.dataset.wiki,box.dataset.wiki2].filter(Boolean);
+    for(var j=0;j<titles.length;j++){
+      var src=await restSummary(titles[j]);
+      if(src){
+        var label=box.querySelector('.ph');
+        setImg(box,src,label?label.textContent:'');
+        found.add(box);
+        break;
+      }
+    }
+  }
+
+  // Phase 4: prop=images – scan all images inside the article body and pick first real photo
+  var stillMissing=boxes.filter(function(b){return!found.has(b);});
+  for(var si=0;si<stillMissing.length;si++){
+    var sbox=stillMissing[si];
+    var stit=[sbox.dataset.wiki,sbox.dataset.wiki2].filter(Boolean);
+    var got=false;
+    for(var sj=0;sj<stit.length&&!got;sj++){
+      try{
+        var sr=await fetch('https://en.wikipedia.org/w/api.php?action=query&prop=images&imlimit=30&titles='+encodeURIComponent(stit[sj])+'&format=json&origin=*');
+        var sd=await sr.json();
+        var spages=Object.values(sd.query&&sd.query.pages?sd.query.pages:{});
+        if(!spages[0]||!spages[0].images)continue;
+        var candidates=spages[0].images
+          .map(function(x){return x.title;})
+          .filter(function(x){return/\.(jpg|jpeg|png)$/i.test(x);})
+          .filter(function(x){return!/flag|icon|logo|seal|coat|arms|ribbon|award|map|location|coa_|commons-logo|wikidata|question|edit|portal|star|featured/i.test(x);});
+        if(!candidates.length)continue;
+        var ir=await fetch('https://en.wikipedia.org/w/api.php?action=query&titles='+encodeURIComponent(candidates[0])+'&prop=imageinfo&iiprop=url&iiurlwidth=440&format=json&origin=*');
+        var id=await ir.json();
+        var ipages=Object.values(id.query&&id.query.pages?id.query.pages:{});
+        var iinfo=ipages[0]&&ipages[0].imageinfo&&ipages[0].imageinfo[0];
+        var isrc=iinfo?iinfo.thumburl||iinfo.url:null;
+        if(isrc){
+          var ilab=sbox.querySelector('.ph');
+          setImg(sbox,isrc,ilab?ilab.textContent:'');
+          found.add(sbox);
+          got=true;
+        }
+      }catch(e){}
+    }
+  }
+
+  document.querySelectorAll('.loading').forEach(function(el){el.style.display='none'});
+  var status=document.getElementById('api-status');
+  var n=found.size;
+  if(n>0){
+    var still=boxes.length-n;
+    status.textContent='✓ '+n+' fotos carregadas.'+(still>0?' '+still+' sem imagem no Wikipedia.':'');
+    status.style.color='#5a8a5a';
+  }else{
+    status.innerHTML='&#9888; Sem conexão ou Wikipedia bloqueado.';
+    status.style.color='#8a6a3a';
+  }
+}
+
+document.addEventListener('DOMContentLoaded',loadAllImages);
+</script>
+</body>
+</html>
